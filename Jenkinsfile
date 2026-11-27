@@ -19,9 +19,16 @@ pipeline {
         }
 
         stage('Unit Tests') {
-            steps { bat 'gradlew.bat clean testDebugUnitTest' }
+            steps { bat 'gradlew.bat testDebugUnitTest' }
             post {
                 always { junit allowEmptyResults: true, testResults: '**/build/test-results/**/*.xml' }
+            }
+        }
+
+        stage('Espresso Tests') {
+            steps { bat 'gradlew.bat connectedDebugAndroidTest' }
+            post {
+                always { junit allowEmptyResults: true, testResults: '**/build/outputs/androidTest-results/connected/**/*.xml' }
             }
         }
 
