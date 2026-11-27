@@ -68,6 +68,6 @@ pipeline {
     post {
         success { echo 'Build succeeded' }
         failure { echo 'Build failed. Check the console output.' }
-        always  { cleanWs() }
+       // always  { cleanWs() }
     }
 }
