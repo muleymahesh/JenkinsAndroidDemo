@@ -10,7 +10,7 @@ pipeline {
 
     parameters {
         choice(name: 'BUILD_TYPE', choices: ['debug', 'release'], description: 'What to build')
-        choice(name: 'DEPLOY_TO', choices: ['none', 'firebase', 'play-internal'], description: 'Where to deploy')
+        choice(name: 'DEPLOY_TO', choices: ['none', 'emulator', 'firebase', 'play-internal'], description: 'Where to deploy')
     }
 
     stages {
@@ -62,11 +62,28 @@ pipeline {
         }
 
         stage('Deploy') {
-            when { expression { params.DEPLOY_TO != 'none' && params.BUILD_TYPE == 'release' } }
+            when { expression { params.DEPLOY_TO != 'none' } }
             steps {
                 script {
-                    // Filled in during Part 6
                     echo "Deploying to ${params.DEPLOY_TO}"
+                    if (params.DEPLOY_TO == 'emulator') {
+                        if (params.BUILD_TYPE == 'release') {
+                            withCredentials([
+                                file(credentialsId: 'android-keystore', variable: 'KEYSTORE_FILE'),
+                                string(credentialsId: 'keystore-password', variable: 'KEYSTORE_PASSWORD'),
+                                string(credentialsId: 'key-alias', variable: 'KEY_ALIAS'),
+                                string(credentialsId: 'key-password', variable: 'KEY_PASSWORD')
+                            ]) {
+                                bat 'gradlew.bat installRelease'
+                            }
+                        } else {
+                            bat 'gradlew.bat installDebug'
+                        }
+                    } else if (params.DEPLOY_TO == 'firebase') {
+                        echo "Deploying to Firebase..."
+                    } else if (params.DEPLOY_TO == 'play-internal') {
+                        echo "Deploying to Play Store Internal Track..."
+                    }
                 }
             }
         }
